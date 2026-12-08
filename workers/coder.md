@@ -1,6 +1,8 @@
 # 限定范围实现 · coder
 
-默认 Agent 为 Pi，默认模型为 `magpie/group/code`。按任务和执行端实际支持情况指定两项。
+通过 `orca orchestration worker-start` 派单。固定使用 `--agent pi --model magpie/group/code`。思考强度仅允许 `--effort medium` 或 `--effort high`，常规任务用 `medium`，复杂任务用 `high`。核对并记录回执中的实际 Agent、模型及思考强度。
+
+这是 Orca 派发的子任务。执行本次任务并回报，具体范围和权限以下面的派单内容及项目规则为准。
 
 ## Target
 

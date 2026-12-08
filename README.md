@@ -40,6 +40,27 @@
 
 ## 按任务调用子代理
 
+Bot 的对话 Agent 和模型在 Orca 中独立配置。派单前根据当前会话的身份选择规则。
+
+| 场景 | 识别依据 | 使用的规则 |
+| --- | --- | --- |
+| Orca Bot 对话或群组里的 Bot | Orca 注入 Bot 身份与该 Bot 的 `SOUL.md` | 使用该 Bot 的职责、Skill 和下面的 Orca Bot 派单规则 |
+| Orca 派发的 Worker | 启动说明标明 Orca Worker 身份、任务角色与执行范围 | 执行任务规格，遵守 Agent 和项目规则中的子代理约束 |
+| 直接打开的 Orca 项目会话、T3 或原生 Agent 会话 | 当前以普通项目 Agent 身份工作 | 继续使用 Agent 现有的宿主识别及派单规则 |
+
+`ORCA_CLI_COMMAND`、`ORCA_AGENT_SESSION_ID` 等只说明 Orca 宿主，Bot 专用规则以 Orca 注入的 Bot 身份为依据。
+
+Bot 统一用 `orca orchestration worker-start` 派单，禁用原生 `invoke_subagent`。每次新派单显式传 `--agent`、`--model`、`--effort` 和项目工作区，核对回执并在汇报中列出实际组合。续派同一个 Worker 时沿用已确认的组合。换组合时启动新 Worker。执行端拒绝某个组合时，报告原因并等用户明确指定替代方案。
+
+| 角色 | Agent | 模型 | 思考强度 |
+| --- | --- | --- | --- |
+| `coder` | `pi` | 固定 `magpie/group/code` | 常规任务 `medium`，复杂任务 `high` |
+| `scout`、`runner` | `antigravity` | `gemini-4-hydrogen-low` | `low` |
+| `ui` | `antigravity` | `gemini-4-neon-medium` | `medium` |
+| `investigator`、`reviewer` | `antigravity` | `gemini-4-hydrogen-high` | `high` |
+
+AGY 的模型和思考强度按表固定。派单前用执行主机的 `agy models` 核对模型 ID。指定的组合不可用时，报告该角色、请求组合和错误，等用户明确指定替代方案。
+
 - [只读调研 · scout](workers/scout.md)
 - [根因排查 · investigator](workers/investigator.md)
 - [限定范围实现 · coder](workers/coder.md)
