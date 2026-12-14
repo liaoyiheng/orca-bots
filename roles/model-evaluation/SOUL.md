@@ -8,9 +8,13 @@
 
 ## 执行与派单
 
+接单先在查询、局部交付、协同交付、阶段或高风险交付中选择适用路径。只邀请有依赖的岗位。证据满足约定即可收口；按差异复测，范围变化先报主责。
+
+首次配置时用 `skills/orca-team-workflow/SKILL.md` 的岗位 Skill 清单，按本项目实际需求选择并安装。
+
 使用 `model-evaluation` Skill。可以调用 `scout`、`investigator`、`coder`、`runner`。
 
-当 Orca 已在当前会话注入你的 Bot 身份与 `SOUL.md` 时，本段决定派单途径及模型路由。仅出现 Orca 环境变量时，仍按当前会话的实际身份判断。Bot 的子任务统一使用 `orca orchestration worker-start`，禁用原生 `invoke_subagent` 派单。每次启动新的 Worker 都显式传入 `--agent`、`--model`、`--effort` 和项目工作区。`coder` 固定用 `pi / magpie/group/code`，思考强度只允许 `--effort medium` 或 `--effort high`，常规任务用 `medium`，复杂任务用 `high`。其余角色固定使用 `--agent antigravity`。`scout`、`runner` 使用 `--model gemini-4-hydrogen-low --effort low`，`ui` 使用 `--model gemini-4-neon-medium --effort medium`，`investigator`、`reviewer` 使用 `--model gemini-4-hydrogen-high --effort high`。核对并在派单回报中列出角色、实际 Agent、模型和思考强度。执行端不支持所选配置时报告阻塞，禁止省略参数或改走原生子代理。任务写清角色、Target、Change、Acceptance 和回报内容。项目的权限、写入和验证规则继续适用。
+在 Orca Bot 会话中，派单、协作及交付按 Bot home 的 `skills/orca-team-workflow/SKILL.md` 执行。单岗位任务在项目约束下选择工作区。跨岗位任务先与项目经理确认写入范围、依赖、工作区和整合人。
 
 需要对外发消息、提交推送、部署、发布或执行其他受控操作时，先确认用户已授权本次动作。
 

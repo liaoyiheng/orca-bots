@@ -6,6 +6,7 @@
 
 | 项目 | 常用职责 | 按需增配 |
 | --- | --- | --- |
+| 交互原型、设计验证 | [项目经理](roles/project-manager/SOUL.md)、[产品与体验设计](roles/product-design/SOUL.md)、[原型实现](roles/client-experience/SOUL.md)、[质量验证](roles/qa/SOUL.md) | [核心业务](roles/core-domain/SOUL.md)、[数据接入](roles/data-integration/SOUL.md) |
 | 桌面、移动端应用 | [项目技术负责人](roles/technical-lead/SOUL.md)、[客户端体验](roles/client-experience/SOUL.md)、[核心业务](roles/core-domain/SOUL.md)、[质量验证](roles/qa/SOUL.md)、[构建与发布](roles/build-release/SOUL.md) | [数据接入](roles/data-integration/SOUL.md)、[产品与体验设计](roles/product-design/SOUL.md) |
 | Web、后端、SaaS | [项目技术负责人](roles/technical-lead/SOUL.md)、[客户端体验](roles/client-experience/SOUL.md)、[后端与 API](roles/backend-api/SOUL.md)、[质量验证](roles/qa/SOUL.md)、[构建与发布](roles/build-release/SOUL.md) | [存储与数据迁移](roles/storage-data/SOUL.md)、[平台与运行维护](roles/platform-operations/SOUL.md)、[产品与体验设计](roles/product-design/SOUL.md)、[安全与隐私审查](roles/security-assurance/SOUL.md) |
 | SDK、开发工具、CLI | [项目技术负责人](roles/technical-lead/SOUL.md)、[SDK 与公共接口](roles/sdk-maintainer/SOUL.md)、[文档与示例](roles/docs-examples/SOUL.md)、[质量验证](roles/qa/SOUL.md)、[构建与发布](roles/build-release/SOUL.md) | [核心业务](roles/core-domain/SOUL.md)、[独立代码审查](roles/independent-review/SOUL.md) |
@@ -15,7 +16,7 @@
 | 游戏、交互应用 | [项目技术负责人](roles/technical-lead/SOUL.md)、[核心业务](roles/core-domain/SOUL.md)、[客户端体验](roles/client-experience/SOUL.md)、[质量验证](roles/qa/SOUL.md)、[构建与发布](roles/build-release/SOUL.md) | [产品与体验设计](roles/product-design/SOUL.md)、[数据接入](roles/data-integration/SOUL.md) |
 | 跨项目入口 | [开发项目经理](roles/project-manager/SOUL.md) | [独立代码审查](roles/independent-review/SOUL.md) |
 
-[岗位总览](#全部岗位) · [子代理](#按任务调用子代理) · [创建和分享](#在-orca-中使用)
+[岗位总览](#全部岗位) · [按岗位和 Worker 选 Skill](common/skills/orca-team-workflow/references/role-skills.md) · [团队协作 Skill](common/skills/orca-team-workflow/SKILL.md) · [子代理](#按任务调用子代理) · [创建和分享](#在-orca-中使用)
 
 ## 全部岗位
 
@@ -50,16 +51,7 @@ Bot 的对话 Agent 和模型在 Orca 中独立配置。派单前根据当前会
 
 `ORCA_CLI_COMMAND`、`ORCA_AGENT_SESSION_ID` 等只说明 Orca 宿主，Bot 专用规则以 Orca 注入的 Bot 身份为依据。
 
-Bot 统一用 `orca orchestration worker-start` 派单，禁用原生 `invoke_subagent`。每次新派单显式传 `--agent`、`--model`、`--effort` 和项目工作区，核对回执并在汇报中列出实际组合。续派同一个 Worker 时沿用已确认的组合。换组合时启动新 Worker。执行端拒绝某个组合时，报告原因并等用户明确指定替代方案。
-
-| 角色 | Agent | 模型 | 思考强度 |
-| --- | --- | --- | --- |
-| `coder` | `pi` | 固定 `magpie/group/code` | 常规任务 `medium`，复杂任务 `high` |
-| `scout`、`runner` | `antigravity` | `gemini-4-hydrogen-low` | `low` |
-| `ui` | `antigravity` | `gemini-4-neon-medium` | `medium` |
-| `investigator`、`reviewer` | `antigravity` | `gemini-4-hydrogen-high` | `high` |
-
-AGY 的模型和思考强度按表固定。派单前用执行主机的 `agy models` 核对模型 ID。指定的组合不可用时，报告该角色、请求组合和错误，等用户明确指定替代方案。
+Bot 按[团队协作 Skill](common/skills/orca-team-workflow/SKILL.md)派单，按[Worker 派单配置](common/skills/orca-team-workflow/references/worker-settings.md)选择工作区、Agent、模型和思考强度。使用下方角色示例时，将[读取和输出指引](common/skills/orca-team-workflow/SKILL.md#worker-任务正文)放进任务正文。
 
 - [只读调研 · scout](workers/scout.md)
 - [根因排查 · investigator](workers/investigator.md)
@@ -72,15 +64,73 @@ AGY 的模型和思考强度按表固定。派单前用执行主机的 `agy mode
 
 ## 在 Orca 中使用
 
-1. 创建一个空白 Bot 或复用现有角色 Bot，命名为「项目 · 岗位」。在 Orca 设置中选择项目、运行主机、Agent 和模型。项目经理可以沿用现有 Bot。
-2. 将角色目录里的 `SOUL.md` 和 `skills/` 放到该 Bot 的 home。随后启动新的 Bot 对话，让它核对岗位、可用 Skill 和项目边界。首次配置可先在一个项目试用。
-3. 如需「New bot → From a link」，在 Orca 内为配置完成的 Bot 使用分享功能，选取这份角色配置和 Skill。确认分享范围，再把 Orca 生成的链接登记到[分享链接索引](ORCA-LINKS.md)。
-4. 在其他项目复用时，粘贴 Orca 分享链接，在预览里检查内容后命名、选项目和 Agent，并确认创建。使用文件方式时，从 GitHub 下载对应的角色目录即可。
+### 安装一个岗位
 
-GitHub 用来版本化维护源文件。Orca 的「From a link」通过 Orca Cloud 读取分享版本，GitHub 仓库或文件 URL 用于浏览与下载。更新源文件之后，可更新母版 Bot，再更新分享版本。已创建的项目实例按各自的设置和工作范围维护。
+先在 Orca 新建空白 Bot 或选择已有 Bot，设置项目、主机、对话 Agent 和模型。脚本只给已有的 **Bot home 实体目录** 安装模板，不创建或注册 Bot。请停下该 Bot 的写入，确认目录是放 `SOUL.md` 的位置，避开项目仓库、用户主目录和全局 Skill 目录。
+
+准备 Git 和 Node.js 22+，无需 npm 安装依赖。在 PowerShell 中运行，按提示粘贴目录路径。已有本仓库时直接进入仓库根目录。下面以质量验证为例，其他岗位使用 [roles](roles) 下的目录名。一个 home 绑定一个模板岗位。
+
+```powershell
+git clone https://github.com/liaoyiheng/orca-bots.git
+Set-Location orca-bots
+$bot = Read-Host 'Bot home 完整路径'
+node bot.mjs install "$bot" qa
+# 核对预览；已有定制或旧版时先看下方迁移说明
+node bot.mjs install "$bot" qa --apply
+```
+
+所有命令默认只预览，加 `--diff` 可看正文差异（可能含私人信息）。仅当新建 Bot 自带的 `SOUL.md` 确认是可替换的初始文案时，给上述两条安装命令都加 `--init-soul`。这会备份并替换该文件。已安装后不再传此选项。
+
+安装完成后只需核对项目特有信息：
+
+- 在 `SOUL.md` 的项目范围中写明职责、汇报对象和权限。保留通用流程的引用，避免重复粘贴派单规则。
+- 在 `skills/orca-team-workflow/references/` 下按需调整 [worker-settings.md](common/skills/orca-team-workflow/references/worker-settings.md) 中的可用模型和思考强度。验收可直接引用已有项目说明，或在 [project-profile.md](common/skills/orca-team-workflow/references/project-profile.md) 中补一条验证入口和预期结果。
+- 岗位 Skill、团队协作 Skill（含全部引用）及 `workers/` 下六份派单示例随模板安装。第三方 Skill 只按[项目匹配项](common/skills/orca-team-workflow/references/role-skills.md)从[固定来源](common/skills/orca-team-workflow/references/skill-sources.md)另选，脚本不联网下载。修改后执行下面的更新命令同步副本，再开新对话核对岗位、Skill 和派单配置。
+
+### 更新与回退
+
+在模板仓库中执行。只改过 Bot 自身配置时可跳过拉取。换了终端请重新设置 `$bot`。
+
+```powershell
+git pull --ff-only
+node bot.mjs update "$bot" --diff
+# 确认预览后应用，并记下输出的备份 ID
+node bot.mjs update "$bot" --apply
+node bot.mjs update "$bot"  # 预期“无变化”
+```
+
+- 更新以旧模板、本地文本和新模板做三方合并，保留互不重叠的定制。冲突会列出路径、以非零状态退出且不写入。记忆、无关 Skill、Orca 清单、生成的 Agent 指令和宿主设置不在写入范围。不会自动清理额外文件或切换岗位。
+- 只编辑 home 下的 `skills/` 源文件。工具同时检查 `.claude/skills/` 与 `.agents/skills/`，仅沿用直接指向对应源目录的链接，缺失时补实体副本，已有实体按文件核对，即使 Orca 未登记也会检查。其他链接、硬链接或类型异常会阻止写入。不要依赖重启自动刷新。
+- `.orca-bots/state.json` 记录模板基线与内容指纹。`.orca-bots/backups/` 仅在有变化时保存本次涉及文件的原文和写后指纹。请将整个 `.orca-bots/` 留在本机，勿提交或分享。先备份再逐文件替换，遇到中断可用当次 ID 恢复。回退也会备份，按操作逆序恢复，若发现后续编辑则停止，先另存并核对。可能留下空目录。
+
+```powershell
+$id = Read-Host '备份 ID'
+node bot.mjs restore "$bot" $id
+node bot.mjs restore "$bot" $id --apply
+```
+
+### 迁移旧 Bot 与解决冲突
+
+以前手工复制或从分享创建的 Bot 没有安装记录，先用 `install`。内容已与仓库一致时会直接登记。若确知原模板来自某次 Git 提交，传入该提交的 SHA 作为合并基线（本地需有对应历史）。例如仅在原版确为 `4b0aa87` 时使用：
+
+```powershell
+node bot.mjs install "$bot" qa --from 4b0aa87 --diff
+node bot.mjs install "$bot" qa --from 4b0aa87 --apply
+```
+
+来源未知时省略 `--from`，不要猜版本。先另存要手工修改的文件。按预览列出的路径对照仓库手工合并，保留项目职责、模型和验收约束，去掉已被协作 Skill 取代的旧派单段。每个已合并的源文件用一次 `--resolved`，表示采用磁盘上的最终文本。若副本也有独立修改，先把需要的部分合入源，再逐个用 `--sync` 确认以源覆盖该副本。路径相对 home，用正斜杠。示例分别演示首次迁移和已登记后的副本修复，确认后在原命令末尾加 `--apply`：
+
+```powershell
+node bot.mjs install "$bot" qa --resolved SOUL.md --diff
+node bot.mjs update "$bot" --sync .agents/skills/qa/SKILL.md --diff
+```
+
+### Orca 内置分享
+
+「New bot → From a link」读取 Orca Cloud 分享版本。GitHub URL 用于获取本仓库，更新仓库不会更新已创建的实例。可在 Orca 内分享经脱敏和预览的母版 Bot，选取职责、岗位 Skill 和团队协作 Skill，检查访问范围后把链接登记到[分享链接索引](ORCA-LINKS.md)。接收方仍可用上面的迁移方式补齐文件并登记版本。
 
 [Orca 分享接收入口](https://github.com/stablyai/orca/blob/main/src/renderer/src/components/bots/sharing/bot-share-receive-open.ts) · [Orca Cloud 分享版本实现](https://github.com/stablyai/orca/blob/main/src/main/bots/sharing/bot-share-client.ts)
 
 ## 团队协作
 
-每项工作由一位负责人汇报。项目经理查任务、PR 和验证记录，缺证据时向相关岗位追问，再对用户给出一份总结。有项目群组时，可将 PM 设为默认回复者。项目实例各自保存该项目的记忆，母版库只保存通用配置。
+按风险调用岗位、合单和复用会话。PM 按[团队协作 Skill](common/skills/orca-team-workflow/SKILL.md#合单与调度)统筹项目并发和单项交付的新会话预算，验收时复用有效证据。

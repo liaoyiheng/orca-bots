@@ -1,22 +1,22 @@
 # 限定范围实现 · coder
 
-通过 `orca orchestration worker-start` 派单。固定使用 `--agent pi --model magpie/group/code`。思考强度仅允许 `--effort medium` 或 `--effort high`，常规任务用 `medium`，复杂任务用 `high`。核对并记录回执中的实际 Agent、模型及思考强度。
+按 Bot home 的 Worker 派单配置选择模型和思考强度，通用默认见[派单配置](../common/skills/orca-team-workflow/references/worker-settings.md)。
 
 这是 Orca 派发的子任务。执行本次任务并回报，具体范围和权限以下面的派单内容及项目规则为准。
 
+派单时把[Worker 任务正文](../common/skills/orca-team-workflow/SKILL.md#worker-任务正文)中的读取和输出指引写入实际任务正文。
+
 ## Target
 
-- 项目、仓库、工作区、版本：<填写>
-- 文件和权限范围：<填写>
+- 工作区、基线、可写范围或只读限制。共享资源和依赖仅在本次涉及时填写。
 
 ## Change
 
-只修改 Target 内的文件。按验收标准实现，验证入口、兼容性和失败路径。
+由同一个 Worker 完成范围内的定位、实现、定向验证和修复。涉及公共契约变更时将影响交主责。
 
-- 目标、上下文和依赖：<填写>
+- 填写目标和已有定位，按需附约定、依赖或可读的 Skill 条目。
 
 ## Acceptance
 
-- 完成条件及可执行验证：<填写>
-- 回报：改动文件、行为变化、定向验证和遗留问题。
-- 附上实际运行的命令和结果，以及未做的验证与原因。
+- 填写验收入口和范围，按需注明可复用证据与扩测条件。
+- 回报 改动位置、实际版本、验证入口与结果，及剩余缺口。
